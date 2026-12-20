@@ -1,6 +1,7 @@
 <!doctype html><meta charset=utf-8><pre id=o>start</pre><script>
-const o=document.getElementById('o');const log=s=>o.textContent+='\n'+s;
-(async()=>{try{let r=await fetch('https://t.me/s/fathallaft19/43845');let t=await r.text();log('tg '+r.status+' len '+t.length);log((t.match(/https:\/\/cdn[^"' )]+/g)||[]).slice(0,5).join('\n'));}catch(e){log('tg err '+e)}
-try{let c=await(await fetch('https://2m1v-eg.github.io/config.js')).text();let url=c.match(/SUPABASE_URL\s*=\s*"([^"]+)"/)[1];let key=c.match(/SUPABASE_ANON_KEY\s*=\s*"([^"]+)"/)[1];log('cfg '+url);let r=await fetch(url+'/rest/v1/products?select=*&name=ilike.*FAL042*',{headers:{apikey:key,Authorization:'Bearer '+key}});log('prod '+r.status+' '+(await r.text()).slice(0,2000));}catch(e){log('sb err '+e)}
+const o=document.getElementById('o'),log=s=>o.textContent+='\n'+s;
+(async()=>{let c=await(await fetch('https://2m1v-eg.github.io/config.js')).text();let key=c.match(/SUPABASE_ANON_KEY[^=]*=\s*["']([^"']+)/)[1];let base='https://hwwntercxbljaopdkeez.supabase.co/functions/v1/fal5-import?k=fal5run2026';let q=new URLSearchParams(location.search).get('q')||'info';let codes=q==='all'?Array.from({length:19},(_,i)=>'FAL0'+(43+i)):q==='info'?[]:[q];
+if(q==='info'){let r=await fetch(base+'&mode=info',{headers:{apikey:key,Authorization:'Bearer '+key}});log(r.status+' '+(await r.text()).slice(0,6000))}
+for(let code of codes){try{let r=await fetch(base+'&code='+code,{headers:{apikey:key,Authorization:'Bearer '+key}});log(code+' '+r.status+' '+(await r.text()).slice(0,700))}catch(e){log(code+' err '+e)}}
 log('DONE')})();
 </script>
