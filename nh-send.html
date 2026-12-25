@@ -66,14 +66,34 @@ function enqueue(i){if(!files[i]&&!loading.has(i)&&!queue.includes(i)){queue.pus
 const cards=[...document.querySelectorAll('.card')];
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){enqueue(cards.indexOf(e.target));io.unobserve(e.target);}});},{rootMargin:'1200px'});
 cards.forEach(c=>io.observe(c));
-// قاعدة حمودي 2026-12-25: الصور سوا والنص رسالة لوحده،
-// مش على صورة ومش لصق. ضغطة واحدة: النص مع أول صورة بس، وباقي الصور بعدها من غير نص.
-// لو أول مشاركة اتلغت ما يتبعتش الباقي.
+// قاعدة حمودي 2026-12-25: النص مع أول صورة بس، وباقي صور المنتج من غير نص.
+// المشاركة التانية التلقائية ما اشتغلتش (المتصفح بيطلب ضغطة جديدة)،
+// فالزرار على مرحلتين: ضغطة أولى أول صورة بالنص، وبعدها الزرار يبقى
+// «ابعت باقي الصور» والضغطة التانية تبعت الباقي من غير نص.
+// لو اتلغت أي مرحلة الزرار يفضل عليها عشان يعيد المحاولة.
+const stage=new Array(DATA.length).fill(0);
+const busy=new Set();
 async function sendProd(i){
-  const p=DATA[i],fs=files[i];
+  const p=DATA[i],fs=files[i],btn=btns[i];
+  if(busy.has(i))return;
   if(fs&&navigator.canShare&&navigator.canShare({files:fs})){
-    try{await navigator.share({files:[fs[0]],text:p.caption});}catch(e){return;}
-    if(fs.length>1){try{await navigator.share({files:fs.slice(1)});}catch(e){}}
+    busy.add(i);
+    try{
+      if(stage[i]===0){
+        await navigator.share({files:[fs[0]],text:p.caption});
+        if(fs.length>1){
+          stage[i]=1;
+          btn.textContent='ابعت باقي الصور ('+(fs.length-1)+')';
+          btn.style.background='#f59e0b';
+        }
+      }else{
+        await navigator.share({files:fs.slice(1)});
+        stage[i]=0;
+        btn.textContent='ابعت على واتساب';
+        btn.style.background='';
+      }
+    }catch(e){/* اتلغت: الزرار يفضل على نفس المرحلة */}
+    busy.delete(i);
     return;
   }
   if(!fs)enqueue(i);
