@@ -1,0 +1,42 @@
+<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EF — صفحات إرسال</title><style>body{font-family:sans-serif;background:#0b2e1f;color:#fff}.card{background:#14532d;border-radius:14px;padding:12px;margin:14px auto;max-width:520px}img{width:100%;border-radius:10px;margin-bottom:8px}button{display:block;width:100%;color:#000;background:#25d366;border:0;padding:16px;border-radius:10px;font-weight:bold;font-size:18px;margin-top:10px}button:disabled{background:#9ca3af}.top{max-width:520px;margin:auto;padding:12px}.ship{font-size:14px;opacity:.9}</style><div class=top><h1>EF</h1><p>1 منتج، كل منتج بزر إرسال: صوره منفصلة مع المعلومات والكود والسعر.</p></div>
+<div class=card><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-1.jpg" loading="lazy"><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-2.jpg" loading="lazy"><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-3.jpg" loading="lazy"><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-4.jpg" loading="lazy"><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-5.jpg" loading="lazy"><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-6.jpg" loading="lazy"><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-7.jpg" loading="lazy"><img src="https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-8.jpg" loading="lazy"><h2>كلاكس مستورد قطع نوادر — EF001</h2><p>كود المنتج: EF001<br>كلاكس مستورد من ، قطع نوادر.<br>الألوان: أسود، رصاصي، بيج فاتح، بيج غامق، بني، هافان.</p><b>550 جنيه + الشحن</b><p class=ship>الشحن: القاهرة والجيزة 80، إسكندرية 50، الدلتا والقناة 80، الصعيد 100، البحر الأحمر 120، المحافظات البعيدة 150 جنيه</p><button onclick="sendProd(0)" disabled>بيجهز…</button></div>
+<script>
+const DATA=[{"code": "ef001", "imgs": ["https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-1.jpg", "https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-2.jpg", "https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-3.jpg", "https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-4.jpg", "https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-5.jpg", "https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-6.jpg", "https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-7.jpg", "https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/ef001-8.jpg"], "caption": "كلاكس مستورد قطع نوادر — EF001\nكود المنتج: EF001\nكلاكس مستورد من ، قطع نوادر.\nالألوان: أسود، رصاصي، بيج فاتح، بيج غامق، بني، هافان.\nالسعر 550 جنيه + الشحن\nالشحن: القاهرة والجيزة 80، إسكندرية 50، الدلتا والقناة 80، الصعيد 100، البحر الأحمر 120، المحافظات البعيدة 150 جنيه"}];
+const files=new Array(DATA.length).fill(null);
+const loading=new Set();
+const btns=[...document.querySelectorAll('.card button')];
+async function loadFiles(i){
+  if(files[i]||loading.has(i))return; loading.add(i);
+  try{
+    const fs=[];
+    for(let j=0;j<DATA[i].imgs.length;j++){
+      try{
+        const r=await fetch(DATA[i].imgs[j]);
+        if(!r.ok)continue;
+        const blob=await r.blob();
+        const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+        fs.push(new File([blob],DATA[i].code+'-'+(j+1)+'.'+ext,{type:blob.type||'image/jpeg'}));
+      }catch(e){}
+    }
+    if(fs.length)files[i]=fs;
+  }finally{
+    loading.delete(i);
+    btns[i].disabled=false;btns[i].textContent='ابعت على واتساب';
+  }
+}
+const queue=[];let active=0;
+function pump(){while(active<2&&queue.length){const i=queue.shift();active++;loadFiles(i).finally(()=>{active--;pump();});}}
+function enqueue(i){if(!files[i]&&!loading.has(i)&&!queue.includes(i)){queue.push(i);pump();}}
+const cards=[...document.querySelectorAll('.card')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){enqueue(cards.indexOf(e.target));io.unobserve(e.target);}});},{rootMargin:'1200px'});
+cards.forEach(c=>io.observe(c));
+function sendProd(i){
+  const p=DATA[i],fs=files[i];
+  if(fs&&navigator.canShare&&navigator.canShare({files:fs})){
+    navigator.share({files:fs,text:p.caption}).catch(e=>{});
+    return;
+  }
+  if(!fs)enqueue(i);
+  location.href='https://wa.me/?text='+encodeURIComponent(p.caption);
+}
+</script></html>
