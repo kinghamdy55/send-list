@@ -27,7 +27,7 @@ const btns=[...document.querySelectorAll('.card button')];
 async function loadFiles(i){
   if(files[i]||loading.has(i))return; loading.add(i);
   try{
-    const fs=[];
+    const fs=[];let firstSrc=null;
     for(let j=0;j<DATA[i].imgs.length;j++){
       try{
         const src=DATA[i].imgs[j];
@@ -43,9 +43,10 @@ async function loadFiles(i){
         }
         const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
         fs.push(new File([blob],DATA[i].code+'-'+(j+1)+'.'+ext,{type:blob.type||'image/jpeg'}));
+        if(!firstSrc)firstSrc=src;
       }catch(e){}
     }
-    if(fs.length)files[i]=fs;
+    if(fs.length){const cf=await captionFirstFile(firstSrc,DATA[i].caption,fs[0].name);if(cf)fs[0]=cf;files[i]=fs;}
   }finally{
     loading.delete(i);
     btns[i].disabled=false;btns[i].textContent='ابعت على واتساب';
@@ -57,10 +58,61 @@ function enqueue(i){if(!files[i]&&!loading.has(i)&&!queue.includes(i)){queue.pus
 const cards=[...document.querySelectorAll('.card')];
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){enqueue(cards.indexOf(e.target));io.unobserve(e.target);}});},{rootMargin:'1200px'});
 cards.forEach(c=>io.observe(c));
+// قاعدة حمودي 2026-12-25: كل صور المنتج تتبعت مرة واحدة مع نص واحد،
+// ورفض اللصق والكولاج/PDF/الفيديو. واتساب بيكرر الكابشن لو اتبعت
+// text مع files، فالنص بيترسم في شريط أبيض تحت أول صورة بس،
+// وباقي الصور منفصلة زي ما هي، والمشاركة بالملفات بس من غير text.
+async function captionFirstFile(src,caption,fileName){
+  try{
+    if(!src||!caption)return null;
+    const img=new Image();
+    if(!src.startsWith('data:'))img.crossOrigin='anonymous';
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=src;});
+    const iw=img.naturalWidth,ih=img.naturalHeight;
+    if(!iw||!ih)return null;
+    const scale=Math.min(1,1080/iw);
+    const W=Math.max(1,Math.round(iw*scale));
+    const H=Math.max(1,Math.round(ih*scale));
+    const pad=Math.max(16,Math.round(W*0.04));
+    const fontSize=Math.max(24,Math.round(W*0.042));
+    const lineHeight=Math.round(fontSize*1.5);
+    const measure=document.createElement('canvas').getContext('2d');
+    measure.font='bold '+fontSize+'px sans-serif';
+    const maxWidth=Math.max(50,W-pad*2);
+    const lines=[];
+    for(const rawLine of String(caption).split('\n')){
+      const words=rawLine.trim().split(/\s+/).filter(Boolean);
+      if(!words.length){lines.push('');continue;}
+      let line='';
+      for(const word of words){
+        const trial=line?line+' '+word:word;
+        if(measure.measureText(trial).width<=maxWidth||!line){line=trial;}
+        else{lines.push(line);line=word;}
+        while(measure.measureText(line).width>maxWidth&&line.length>1){
+          let cut=line.length-1;
+          while(cut>1&&measure.measureText(line.slice(0,cut)).width>maxWidth)cut--;
+          lines.push(line.slice(0,cut));line=line.slice(cut);
+        }
+      }
+      if(line)lines.push(line);
+    }
+    const stripH=pad*2+lines.length*lineHeight;
+    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H+stripH;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H+stripH);
+    ctx.drawImage(img,0,0,W,H);
+    ctx.fillStyle='#000';ctx.font='bold '+fontSize+'px sans-serif';
+    ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='top';
+    lines.forEach((line,idx)=>{if(line)ctx.fillText(line,W-pad,H+pad+idx*lineHeight);});
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.85));
+    if(!blob)return null;
+    return new File([blob],String(fileName||'product-1.jpg').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+  }catch(e){return null;}
+}
 function sendProd(i){
   const p=DATA[i],fs=files[i];
   if(fs&&navigator.canShare&&navigator.canShare({files:fs})){
-    navigator.share({files:fs,text:p.caption}).catch(e=>{});
+    navigator.share({files:fs}).catch(e=>{});
     return;
   }
   if(!fs)enqueue(i);
