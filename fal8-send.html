@@ -14,9 +14,9 @@ const P=[
 const app=document.getElementById('app');
 P.forEach(p=>{const[code,name,desc,price,n]=p;const urls=Array.from({length:n},(_,i)=>B+'fal'+code+'-'+(i+1)+'.jpg');
 const card=document.createElement('div');card.className='card';
-card.innerHTML='<h2>'+name+' FAL'+code+'</h2><p>'+desc+'</p><p>السعر: '+price+'ج - الشحن: 70ج</p>'+urls.map(u=>'<img src="'+u+'">').join('');
+card.innerHTML='<h2>'+name+' FAL'+code+'</h2><p>'+desc+'</p><p>السعر: '+price+'ج</p>'+urls.map(u=>'<img src="'+u+'">').join('');
 const btn=document.createElement('button');btn.textContent='جاري تجهيز الصور…';btn.disabled=true;card.appendChild(btn);app.appendChild(card);
 let files=[];Promise.all(urls.map(async(u,i)=>{const r=await fetch(u);const b=await r.blob();return new File([b],'fal'+code+'-'+(i+1)+'.jpg',{type:'image/jpeg'});})).then(f=>{files=f;btn.disabled=false;btn.textContent='مشاركة الصور والمعلومات';});
-btn.onclick=async()=>{const text=name+'\nالكود: FAL'+code+'\n'+desc+'\nالسعر: '+price+'ج\nالشحن: 70ج';
+btn.onclick=async()=>{const text=name+'\nالكود: FAL'+code+'\n'+desc+'\nالسعر: '+price+'ج\n';
 try{await navigator.share({files,text});}catch(e){if(e.name!=='AbortError')alert('المشاركة غير متاحة على هذا الجهاز');}};});
 </script></body></html>
