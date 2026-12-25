@@ -11,9 +11,17 @@ async function loadFiles(i){
     const fs=[];
     for(let j=0;j<DATA[i].imgs.length;j++){
       try{
-        const r=await fetch(DATA[i].imgs[j]);
-        if(!r.ok)continue;
-        const blob=await r.blob();
+        const src=DATA[i].imgs[j];
+        let blob;
+        if(src.startsWith('data:')){
+          const bin=atob(src.split(',')[1]);const bytes=new Uint8Array(bin.length);
+          for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+          blob=new Blob([bytes],{type:'image/jpeg'});
+        }else{
+          const r=await fetch(src);
+          if(!r.ok)continue;
+          blob=await r.blob();
+        }
         const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
         fs.push(new File([blob],DATA[i].code+'-'+(j+1)+'.'+ext,{type:blob.type||'image/jpeg'}));
       }catch(e){}
