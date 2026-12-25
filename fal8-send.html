@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فتح الله — أحدث منتجات</title><style>body{font-family:system-ui;background:#f6f6f6;margin:0;padding:16px}.card{background:#fff;border-radius:14px;padding:14px;margin:0 auto 18px;max-width:560px;box-shadow:0 2px 10px #0002}img{width:100%;border-radius:10px;margin:6px 0}button{width:100%;padding:14px;border:0;border-radius:10px;background:#128c4a;color:#fff;font-size:18px}button:disabled{background:#999}h1{text-align:center}</style></head><body><h1>فتح الله — أحدث منتجات</h1><div id="app"></div><script>
+const B='https://hwwntercxbljaopdkeez.supabase.co/storage/v1/object/public/product-images/products/';
+const P=[
+[106,'بجامه شتوي قطيفه بيج سايز 100ك','الخامه قطيفه هايدي وشين - تلبيس لحد 100 كيلو',470,4],
+[107,'بجامه شتوي قطيفه 85ك','الخامه قطيفه هايدي وشين - تلبيس لحد 85 كيلو',470,4],
+[108,'بجامه شتوي قطيفه 85ك','الخامه قطيفه هايدي وشين - تلبيس لحد 85 كيلو',470,3],
+[109,'بجامه شتوي قطيفه بيج سايز 100ك','الخامه قطيفه هايدي وشين - تلبيس لحد 100 كيلو',470,2],
+[110,'بجامه شتوي قطيفه 85ك','الخامه قطيفه هايدي وشين - تلبيس لحد 85 كيلو',470,4],
+[111,'بجامه شتوي قطيفه 85ك','الخامه قطيفه هايدي وشين - تلبيس لحد 85 كيلو',470,4],
+[112,'بجامه شتوي قطيفه 85ك','الخامه قطيفه هايدي وشين - تلبيس لحد 85 كيلو',470,3],
+[113,'بجامه شتوي فايبر مكستر 85ك','الخامه فايبر مكستر - تلبيس لحد 85 كيلو',295,4],
+[114,'عبايه شتوي قطيفه كوري تطريز 85ك','الخامه قطيفه كوري تطريز - تلبيس لحد 85 كيلو',460,4],
+[115,'اسدال قطيفه ملحفه 90ك','الخامه قطيفه ملحفه - تلبيس لحد 90 كيلو',465,3]];
+const app=document.getElementById('app');
+P.forEach(p=>{const[code,name,desc,price,n]=p;const urls=Array.from({length:n},(_,i)=>B+'fal'+code+'-'+(i+1)+'.jpg');
+const card=document.createElement('div');card.className='card';
+card.innerHTML='<h2>'+name+' FAL'+code+'</h2><p>'+desc+'</p><p>السعر: '+price+'ج - الشحن: 70ج</p>'+urls.map(u=>'<img src="'+u+'">').join('');
+const btn=document.createElement('button');btn.textContent='جاري تجهيز الصور…';btn.disabled=true;card.appendChild(btn);app.appendChild(card);
+let files=[];Promise.all(urls.map(async(u,i)=>{const r=await fetch(u);const b=await r.blob();return new File([b],'fal'+code+'-'+(i+1)+'.jpg',{type:'image/jpeg'});})).then(f=>{files=f;btn.disabled=false;btn.textContent='مشاركة الصور والمعلومات';});
+btn.onclick=async()=>{const text=name+'\nالكود: FAL'+code+'\n'+desc+'\nالسعر: '+price+'ج\nالشحن: 70ج';
+try{await navigator.share({files,text});}catch(e){if(e.name!=='AbortError')alert('المشاركة غير متاحة على هذا الجهاز');}};});
+</script></body></html>
